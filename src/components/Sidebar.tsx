@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, NavLink } from "react-router-dom"
-import { Menu, X } from "lucide-react"
+import { Menu, X, LayoutDashboard, Settings } from "lucide-react"
 import logo from "../assets/logo.png"
 
 export default function Sidebar() {
@@ -26,16 +26,15 @@ export default function Sidebar() {
 
       <div
         onClick={() => setOpen(false)}
-        className={`md:hidden fixed inset-0 z-40 bg-black/50 transition-opacity ${
-          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        }`}
+        className={`md:hidden fixed inset-0 z-40 bg-black/50 transition-opacity ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          }`}
       />
 
       <aside
-        className={`fixed top-0 left-0 z-50 h-screen w-64 bg-[#010022] text-white border-r border-blue-500/10 transform transition-transform duration-300
+        className={`font-bold fixed top-0 left-0 z-50 h-screen w-64 bg-[#010022] text-gray-500 border-r border-blue-500/10 transform transition-transform duration-300
         ${open ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
       >
-        <div className="h-20 w-full flex items-center justify-between px-4">
+        <div className="h-20 w-full flex items-center justify-between px-4 mt-2">
           <Link to="/" className="flex items-center gap-2">
             <img className="h-10 w-auto" src={logo} alt="Logo" />
           </Link>
@@ -49,29 +48,32 @@ export default function Sidebar() {
           </button>
         </div>
 
-        <nav className="px-3 py-2 space-y-1">
+        <nav className="px-3 py-2 space-y-1 border-t border-blue-500/10 mt-2 pt-6 mx-2">
+          <div className="text-[13px] mb-4">
+            PLATFORM
+          </div>
           <NavLink
             to="/dashboard"
             className={({ isActive }) =>
-              `block rounded-lg px-3 py-2 text-sm transition ${
-                isActive ? "bg-blue-500/15 text-blue-200" : "text-white/80 hover:bg-white/10"
+              `block rounded-lg px-3 py-2 text-sm transition ${isActive ? "bg-blue-500/15 text-blue-200" : "text-white/80 hover:bg-white/10"
               }`
             }
             onClick={() => setOpen(false)}
           >
+            <LayoutDashboard className="inline mr-2 mb-1" size={16} />
             Dashboard
           </NavLink>
 
           <NavLink
             to="/projects"
             className={({ isActive }) =>
-              `block rounded-lg px-3 py-2 text-sm transition ${
-                isActive ? "bg-blue-500/15 text-blue-200" : "text-white/80 hover:bg-white/10"
+              `block rounded-lg px-3 py-2 text-sm transition ${isActive ? "bg-blue-500/15 text-blue-200" : "text-white/80 hover:bg-white/10"
               }`
             }
             onClick={() => setOpen(false)}
           >
-            Projects
+            <Settings className="inline mr-2 mb-1" size={16} />
+            Settings
           </NavLink>
         </nav>
       </aside>
