@@ -6,13 +6,6 @@ import ProjectCard from "../components/ProjectCard"
 
 export default function Dashboard() {
 
-  const userName = "Chandrasiri"
-  const isStaff = true
-  const token = "abc123def456ghi789"
-  const maskedEmail = "chandrasiri@****.com"
-  const focusProUrl = "https://focuspro.app"
-  const participantFinderUrl = "https://participantfinder.app"
-  const participantPortalUrl = "https://participantportal.app"
   return (
     <div className="bg-[#020018] w-screen h-screen overflow-x-hidden">
       <Navbar />
