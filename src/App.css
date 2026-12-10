@@ -150,6 +150,9 @@
   margin-left:240px
 }
 .topbar{
+  position:sticky;
+  top:0;
+  z-index:30;
   height:73px;
   border-bottom:1px solid var(--color-border);
   display:flex;
