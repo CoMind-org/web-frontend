@@ -21,17 +21,17 @@ export const initialWorkflow: StudioWorkflow = {
   ],
   connections: [{ from: 'prompt', to: 'architect' }, { from: 'architect', to: 'developer' }, { from: 'architect', to: 'tester' }, { from: 'developer', to: 'review' }, { from: 'tester', to: 'review' }, { from: 'review', to: 'deployer' }],
 }
-export function loadWorkflow(): StudioWorkflow {
+export function loadWorkflow(storageKey = 'comind-agent-workflow', starter = initialWorkflow): StudioWorkflow {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem('comind-agent-workflow') || 'null')
-    if (!saved || typeof saved !== 'object') return structuredClone(initialWorkflow)
+    const saved: unknown = JSON.parse(localStorage.getItem(storageKey) || 'null')
+    if (!saved || typeof saved !== 'object') return structuredClone(starter)
     const data = saved as StudioWorkflow
-    if (typeof data.name !== 'string' || typeof data.prompt !== 'string' || !Array.isArray(data.agents) || !Array.isArray(data.connections)) return structuredClone(initialWorkflow)
+    if (typeof data.name !== 'string' || typeof data.prompt !== 'string' || !Array.isArray(data.agents) || !Array.isArray(data.connections)) return structuredClone(starter)
     const valid = data.agents.every(a => a && typeof a.id === 'string' && !['prompt', 'review'].includes(a.id) && typeof a.name === 'string' && typeof a.description === 'string' && typeof a.model === 'string' && typeof a.role === 'string' && ['architect', 'developer', 'tester', 'deployer', 'specialist'].includes(a.kind) && Array.isArray(a.tools) && a.tools.every(t => typeof t === 'string') && Number.isFinite(a.x) && Number.isFinite(a.y))
     const ids = new Set(['prompt', 'review', ...data.agents.map(a => a.id)])
     if (valid && ids.size === data.agents.length + 2 && data.connections.every(c => c && typeof c.from === 'string' && typeof c.to === 'string' && ids.has(c.from) && ids.has(c.to))) return data
   } catch { /* Use a starter workflow when browser storage is unavailable. */ }
-  return structuredClone(initialWorkflow)
+  return structuredClone(starter)
 }
 export function validateWorkflow(workflow: StudioWorkflow): { label: string; passed: boolean }[] {
   const ids = new Set(['prompt', 'review', ...workflow.agents.map(a => a.id)])

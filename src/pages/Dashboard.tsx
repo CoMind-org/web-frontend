@@ -17,6 +17,7 @@ export default function Dashboard() {
   const statuses = [
     { label: 'In development', value: projects.filter(p => p.status === 'Building').length, color: 'var(--color-info)' },
     { label: 'Ready for review', value: projects.filter(p => p.status === 'Ready').length, color: 'var(--color-success)' },
+    { label: 'Deployed', value: projects.filter(p => p.status === 'Deployed').length, color: 'var(--color-primary)' },
     { label: 'Draft', value: projects.filter(p => p.status === 'Draft').length, color: 'var(--color-warning)' },
   ]
   return <div className="app-shell reference-dashboard"><Sidebar /><div className="main-shell"><Navbar /><main className="main-content analytics-dashboard">
