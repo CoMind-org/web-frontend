@@ -1,29 +1,11 @@
-import { ChevronRight } from "lucide-react"
-import { User } from "@heroui/user";
-
+import { useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Bell, Blocks, ChevronRight, Globe, Search } from 'lucide-react'
 export default function Navbar() {
-    return (
-        <div className=''>
-            <nav className='fixed w-full z-50 sm:w-[calc(100%-16rem)] bg-[#010022] pl-18 md:ml-64 h-16 flex items-center md:px-4 text-zinc-400 border-b border-blue-500/10'>
-                <div className='w-[50%] flex items-center gap-3'>
-                    <p>Dashboard</p>
-                    <ChevronRight size={20} />
-                    <p className="text-white">Project name</p>
-
-                </div>
-
-                <div className="w-[50%] pr-8 md:pr-10 mx-auto flex justify-end gap-10">
-                    <User
-                        className="text-white"
-                        avatarProps={{
-                            src: "https://avatars.githubusercontent.com/u/81586965?v=4",
-                        }}
-                        name={<span className="hidden md:inline">Dasun Thathsara</span>}
-                        description={<span className="hidden md:inline">Pro Plan</span>}
-                    />
-                </div>
-
-            </nav>
-        </div>
-    )
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [notifications, setNotifications] = useState(false)
+  const title = pathname.startsWith('/projects/') ? 'Application workspace' : pathname === '/templates' ? 'Templates' : pathname === '/agents' ? 'AI team' : pathname === '/projects' ? 'Applications' : 'Overview'
+  return <header className="topbar"><div className="breadcrumbs"><Blocks size={17} />Workspace<ChevronRight size={13} /><span>{title}</span><span className="workspace-active"><i />Local</span></div><form className="global-search" onSubmit={e => { e.preventDefault(); navigate(`/projects?search=${encodeURIComponent(query.trim())}`) }}><Search size={15} /><input aria-label="Search applications" placeholder="Search projects and applications..." value={query} onChange={e => setQuery(e.target.value)} /><kbd>Enter</kbd></form><div className="topbar-right"><span className="local-workspace"><Globe size={13} />Local workspace</span><Link to="/welcome" className="product-link">About CoMind</Link><div className="notification-control"><button aria-label="Notifications" aria-expanded={notifications} className="topbar-icon" onClick={() => setNotifications(!notifications)}><Bell size={18} /></button>{notifications && <div className="notification-popover"><strong>You're all caught up</strong><p>No new workspace notifications.</p></div>}</div><div className="topbar-profile"><span className="avatar">DT</span><div><strong>Dasun Thathsara</strong><small>Personal workspace</small></div></div></div></header>
 }

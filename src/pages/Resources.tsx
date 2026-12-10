@@ -1,0 +1,10 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, Bot, PanelsTopLeft, Sparkles } from 'lucide-react';
+import Sidebar from '../components/Sidebar';
+import Navbar from '../components/Navbar';
+import { agents, templates } from './projectData';
+export default function Resources({ team = false }: {
+    team?: boolean;
+}) {
+    return <div className="app-shell"><Sidebar /><div className="main-shell"><Navbar /><main className="main-content"><div className="page-heading"><div><span className="eyebrow">{team ? 'COLLABORATIVE INTELLIGENCE' : 'A HEAD START FOR YOUR VISION'}</span><h1>{team ? 'Meet your AI team' : 'Start with a template'}<span>.</span></h1><p>{team ? 'Seven specialist roles across the complete software development lifecycle.' : 'Choose an application brief, then make it your own.'}</p></div></div>{team ? <><div className="prototype-notice"><Bot size={17}/><span>These are the planned agent roles. Agent execution and orchestration are not connected yet.</span></div><div className="resource-grid">{agents.map(a => <article className="resource-card" key={a.name}><span className="modal-icon"><Bot size={25}/></span><span className="quiet-badge">{a.stage}</span><h2>{a.name}</h2><p>{a.role}</p><small>Awaiting service connection</small></article>)}</div><div className="team-principle"><Sparkles size={22}/><div><h2>Many specialists. One shared vision.</h2><p>CoMind brings requirements, design, development, testing, and deployment into a collaborative workflow that evolves with your application.</p></div></div></> : <div className="resource-grid">{templates.map(t => <article className="resource-card" key={t.name}><span className="modal-icon"><PanelsTopLeft size={25}/></span><span className="quiet-badge">{t.category}</span><h2>{t.name}</h2><p>{t.idea}</p><div className="tags"><span>Frontend + Backend</span><span>Editable brief</span></div><Link className="secondary-action" to={`/projects?template=${encodeURIComponent(t.name)}`}>Use this starting point<ArrowRight size={15}/></Link></article>)}</div>}</main></div></div>;
+}

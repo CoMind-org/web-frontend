@@ -1,82 +1,14 @@
-import { useEffect, useState } from "react"
-import { Link, NavLink } from "react-router-dom"
-import { Menu, X, LayoutDashboard, Settings } from "lucide-react"
-import logo from "../assets/logo.png"
-
+import { useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
+import { Blocks, LayoutDashboard, FolderKanban, Sparkles, Menu, X, Bot, PanelsTopLeft, ArrowUpRight } from 'lucide-react';
 export default function Sidebar() {
-  const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false)
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [])
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="md:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-[#010022] text-white border border-blue-500/10"
-      >
-        <Menu size={20} />
-      </button>
-
-      <div
-        onClick={() => setOpen(false)}
-        className={`md:hidden fixed inset-0 z-40 bg-black/50 transition-opacity ${open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-          }`}
-      />
-
-      <aside
-        className={`font-bold fixed top-0 left-0 z-50 h-screen w-64 bg-[#010022] text-gray-500 border-r border-blue-500/10 transform transition-transform duration-300
-        ${open ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
-      >
-        <div className="h-20 w-full flex items-center justify-between px-4 mt-2">
-          <Link to="/" className="flex items-center gap-2">
-            <img className="h-10 w-auto" src={logo} alt="Logo" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="md:hidden p-2 rounded-lg hover:bg-white/10"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        <nav className="px-3 py-2 space-y-1 border-t border-blue-500/10 mt-2 pt-6 mx-2">
-          <div className="text-[13px] mb-4">
-            PLATFORM
-          </div>
-          <NavLink
-            to="/dashboard"
-            className={({ isActive }) =>
-              `block rounded-lg px-3 py-2 text-sm transition ${isActive ? "bg-blue-500/15 text-blue-200" : "text-white/80 hover:bg-white/10"
-              }`
-            }
-            onClick={() => setOpen(false)}
-          >
-            <LayoutDashboard className="inline mr-2 mb-1" size={16} />
-            Dashboard
-          </NavLink>
-
-          <NavLink
-            to="/projects"
-            className={({ isActive }) =>
-              `block rounded-lg px-3 py-2 text-sm transition ${isActive ? "bg-blue-500/15 text-blue-200" : "text-white/80 hover:bg-white/10"
-              }`
-            }
-            onClick={() => setOpen(false)}
-          >
-            <Settings className="inline mr-2 mb-1" size={16} />
-            Settings
-          </NavLink>
-        </nav>
-      </aside>
-    </>
-  )
+    const [open, setOpen] = useState(false);
+    return <><button className="mobile-menu" aria-label="Open navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={20}/></button>{open && <button className="backdrop" aria-label="Close navigation" onClick={() => setOpen(false)}/>}
+    <aside className={`sidebar ${open ? 'is-open' : ''}`} onKeyDown={e => { if (e.key === 'Escape')
+        setOpen(false); }}>
+      <Link className="brand" to="/dashboard"><Blocks size={30}/>CoMind<span>BETA</span></Link><button className="mobile-close" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20}/></button>
+      <div className="workspace-switch"><span className="workspace-avatar">D</span><div><strong>Dasun's workspace</strong><small>Your software studio</small></div></div>
+      <p className="nav-label">BUILD YOUR VISION</p><nav>{[{ to: '/dashboard', name: 'Overview', icon: LayoutDashboard }, { to: '/projects', name: 'Applications', icon: FolderKanban }, { to: '/templates', name: 'Templates & Workflows', icon: PanelsTopLeft }, { to: '/agents', name: 'AI Team / Agents', icon: Bot }].map(item => <NavLink key={item.to} to={item.to} onClick={() => setOpen(false)}><item.icon size={18}/>{item.name}</NavLink>)}</nav>
+      <div className="sidebar-bottom"><div className="tip-card"><Sparkles size={21}/><h3>Your vision. Your software.</h3><p>Plan, design, develop, test, and deploy with an entire AI-powered team.</p><Link to="/welcome">Meet CoMind<ArrowUpRight size={14}/></Link></div><div className="profile"><span className="avatar">DT</span><div><strong>Dasun Thathsara</strong><small>Personal workspace</small></div></div></div>
+    </aside></>;
 }
