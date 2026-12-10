@@ -4,7 +4,13 @@ export const sampleProjects: Project[] = [
   { id: 'teamflow', name: 'AuditPro Billing Engine', description: 'Billing, invoicing, and audit workflows for business teams.', lastActive: '2h ago', status: 'Deployed', stack: 'Full-stack web app', color: 'green', example: true, technologies: ['Python','FastAPI','React','Docker'], assignedAgents: [{name:'Alex',role:'Auditor'},{name:'Maya',role:'Backend Lead'},{name:'Jamie',role:'QA'},{name:'Sam',role:'Deployer'},{name:'Taylor',role:'Security'}], uptime:'99.98%', deploymentLabel:'auditpro.comind.app' },
   { id: 'bookly', name: 'SanuCeylon Portal', description: 'A customer portal with a responsive interface and connected data services.', lastActive: 'Yesterday', status: 'Ready', stack: 'Full-stack web app', color: 'accent', example: true, technologies: ['Next.js','Tailwind CSS','PostgreSQL'], assignedAgents: [{name:'Maya',role:'UI/UX'},{name:'Jamie',role:'Frontend'},{name:'Taylor',role:'QA Tester'}], reviewScore:98, tests:{passed:28,total:28} },
 ];
+let sessionProjects: Project[] | null = null;
+export function saveProjects(projects: Project[]): void {
+    try { localStorage.setItem('comind-projects', JSON.stringify(projects)); sessionProjects = null; }
+    catch { sessionProjects = projects; }
+}
 export function getProjects(): Project[] {
+    if (sessionProjects) return sessionProjects;
     try {
         const saved: unknown = JSON.parse(localStorage.getItem('comind-projects') || 'null');
         if (Array.isArray(saved) && saved.every(p => p && typeof p.id === 'string' && typeof p.name === 'string' && typeof p.description === 'string' && typeof p.stack === 'string' && typeof p.lastActive === 'string' && ['Ready', 'Building', 'Draft', 'Deployed'].includes(p.status)))

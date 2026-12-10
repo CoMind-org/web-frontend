@@ -1,7 +1,7 @@
 ﻿import { Activity, Check, CheckCheck, CircleCheck, Clock3, Code2, Eye, ExternalLink, GitBranch, Link2, Star, Users } from 'lucide-react'
 export type ApplicationView = 'Preview' | 'Requirements' | 'AI team' | 'Tests' | 'Deploy' | 'Code' | 'Activity' | 'Studio'
 export type Project = {
-  id: string; createdAt?: string; updatedAt?: string; name: string; description: string; lastActive: string;
+  id: string; apiStatus?: number; planIds?: string[]; createdAt?: string; updatedAt?: string; name: string; description: string; lastActive: string;
   status: 'Ready' | 'Building' | 'Draft' | 'Deployed'; stack: string; color: string;
   example?: boolean; technologies?: string[]; assignedAgents?: { name: string; role: string }[];
   tests?: { passed: number; total: number }; uptime?: string; reviewScore?: number; activity?: string;

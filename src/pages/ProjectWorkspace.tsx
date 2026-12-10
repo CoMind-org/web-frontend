@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, Bot, Check, CheckCircle2, Code2, Download, ExternalLink, FileText, Globe, Layers, Monitor, Paintbrush, Rocket, Send, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
+import { LoaderCircle, AlertCircle, Activity, ArrowLeft, ArrowRight, Bot, Check, CheckCircle2, Code2, Download, ExternalLink, FileText, Globe, Layers, Monitor, Paintbrush, Rocket, Send, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
-import { agents, getProjects } from './projectData';
+import EditApplicationDialog from '../components/EditApplicationDialog';
+import DeleteApplicationDialog from '../components/DeleteApplicationDialog';
+import { ApplicationApiError, getApplication } from '../services/applications';
+import { agents, getProjects, saveProjects } from './projectData';
 type Brief = {
     requests: string[];
     headline: string;
@@ -31,14 +34,38 @@ function loadBrief(id: string, name: string): Brief {
 }
 export default function ProjectWorkspace() {
     const { id = '' } = useParams();
-    const [searchParams] = useSearchParams();
-    const project = getProjects().find(p => p.id === id);
-    if (!project)
-        return <div className="app-shell"><Sidebar /><div className="main-shell"><Navbar /><main className="main-content empty-state"><h1>Application not found</h1><p>This application is not saved in this browser.</p><Link className="primary-button" to="/projects">Back to applications</Link></main></div></div>;
-    return <Workspace key={`${id}-${searchParams.get('tab') || ''}`} project={project}/>;
+    const [params] = useSearchParams();
+    return <ApplicationLoader key={id} id={id} requestedTab={params.get('tab') || ''} />;
 }
-function Workspace({ project }: {
+function localProject(id: string) {
+    return getProjects().find(p => p.id === id && (p.example || (p.repositoryUrl && p.apiStatus === undefined)));
+}
+function ApplicationLoader({ id, requestedTab }: { id: string; requestedTab: string }) {
+    const [project, setProject] = useState(() => localProject(id));
+    const [loading, setLoading] = useState(() => !localProject(id));
+    const [error, setError] = useState('');
+    const [notFound, setNotFound] = useState(false);
+    const [retry, setRetry] = useState(0);
+    useEffect(() => {
+        if (localProject(id)) return;
+        const controller = new AbortController();
+        getApplication(id, controller.signal).then(application => {
+            if (controller.signal.aborted) return;
+            saveProjects([application, ...getProjects().filter(p => !p.example && p.id !== application.id)]);
+            setProject(application);
+        }).catch(failure => {
+            if (controller.signal.aborted) return;
+            setNotFound(failure instanceof ApplicationApiError && failure.status === 404);
+            setError(failure instanceof Error ? failure.message : 'Unable to load application.');
+        }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+        return () => controller.abort();
+    }, [id, retry]);
+    if (loading || error || !project) return <div className="app-shell"><Sidebar /><div className="main-shell"><Navbar /><main className="main-content"><div className="application-detail-state" role={loading ? 'status' : 'alert'}>{loading ? <><LoaderCircle size={28} className="loading-spinner" /><h1>Loading application...</h1></> : <><AlertCircle size={28} /><h1>{notFound ? 'Application not found' : 'Unable to load application'}</h1><p>{notFound ? 'This application does not exist or is no longer available.' : error}</p><div><Link className="secondary-action" to="/projects">Back to applications</Link><button className="primary-button" onClick={() => { setError(''); setNotFound(false); setLoading(true); setRetry(value => value + 1); }}>Try again</button></div></>}</div></main></div></div>;
+    return <Workspace key={id + requestedTab} project={project} onProjectUpdated={updated => { saveProjects([updated, ...getProjects().filter(item => item.id !== updated.id)]); setProject(updated); }} />;
+}
+function Workspace({ project, onProjectUpdated }: {
     project: ReturnType<typeof getProjects>[number];
+    onProjectUpdated: (project: ReturnType<typeof getProjects>[number]) => void;
 }) {
     const [brief, setBrief] = useState(() => loadBrief(project.id, project.name));
     const [params] = useSearchParams();
@@ -70,7 +97,7 @@ function Workspace({ project }: {
         setNotice('Application brief exported. Generated source code is not available yet.');
     }
     const tabs = [{ name: 'Preview', icon: Monitor }, { name: 'Requirements', icon: FileText }, { name: 'AI team', icon: Bot }, { name: 'Tests', icon: ShieldCheck }, { name: 'Deploy', icon: Rocket }, { name: 'Code', icon: Code2 }, { name: 'Activity', icon: Activity }];
-    return <div className="app-shell"><Sidebar /><div className="main-shell"><Navbar /><main className="main-content studio-content"><Link className="back-link" to="/projects"><ArrowLeft size={14}/>All applications</Link><div className="page-heading studio-heading"><div><span className="eyebrow">APPLICATION WORKSPACE</span><h1>{project.name}</h1><p>Shape your software, from the first idea to the next iteration.</p></div><button className="secondary-action" onClick={exportBrief}><Download size={15}/>Export brief</button></div><div className="prototype-notice"><Sparkles size={16}/><span>Concept workspace: changes save locally. AI agents, generated applications, tests, and deployment are not connected yet.</span></div>
+    return <div className="app-shell"><Sidebar /><div className="main-shell"><Navbar /><main className="main-content studio-content"><Link className="back-link" to="/projects"><ArrowLeft size={14}/>All applications</Link><div className="page-heading studio-heading"><div><span className="eyebrow">APPLICATION WORKSPACE</span><h1>{project.name}</h1><p>Shape your software, from the first idea to the next iteration.</p></div><div className="application-workspace-actions">{project.apiStatus !== undefined && <EditApplicationDialog project={project} onSaved={updated => { onProjectUpdated(updated); setNotice('Application details updated.'); }} />}<button className="secondary-action" onClick={exportBrief}><Download size={15}/>Export brief</button>{project.apiStatus !== undefined && <DeleteApplicationDialog project={project} />}</div></div>
   <div className="studio-grid"><section className="conversation-panel"><div className="panel-heading"><Sparkles size={17}/><h2>Build through conversation</h2><span className="quiet-badge">Brief mode</span></div><div className="conversation-messages"><div className="assistant-message"><span className="message-label">COMIND</span><p>This is your application brief. Describe the people it serves, the features it needs, and what you want to improve. Your requests stay with this project.</p></div><div className="user-message"><span className="message-label">YOUR VISION</span><p>{project.description}</p></div>{brief.requests.map((r, i) => <div className="user-message" key={i}><span className="message-label">CHANGE REQUEST {i + 1}</span><p>{r}</p><small><Check size={12}/>Saved to requirements</small></div>)}<div className="conversation-hint"><Bot size={18}/><p>Your AI team will plan and implement these requests once generation is connected.</p></div></div><form className="chat-composer" onSubmit={e => { e.preventDefault(); if (!message.trim())
         return; const next = { ...brief, requests: [...brief.requests, message.trim()] }; if (update(next))
         setMessage(''); }}><label className="sr-only" htmlFor="change-request">Add a requirement or change request</label><textarea id="change-request" value={message} onChange={e => setMessage(e.target.value)} maxLength={3000} required placeholder="Add a feature, describe a workflow, or request an improvement..."/><div><small>Save a request for your development team</small><button className="primary-button" type="submit" aria-label="Save change request"><Send size={15}/></button></div></form></section>
