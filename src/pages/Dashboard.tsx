@@ -1,60 +1,27 @@
-import Navbar from "../components/Navbar"
-import Sidebar from "../components/Sidebar"
-import { Button } from "@heroui/react"
-import { Plus } from "lucide-react"
-import ProjectCard from "../components/ProjectCard"
-
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CalendarDays, Plus, Rocket, X } from 'lucide-react'
+import Navbar from '../components/Navbar'
+import Sidebar from '../components/Sidebar'
+import { ActiveProjectsCard, AICreditsCard, DeployedProjectsCard, TotalProjectsCard } from '../components/DashboardStats'
+import DashboardActivity from '../components/DashboardActivity'
+import { ProjectStatusChart } from '../components/DashboardCharts'
+import { getProjects, sampleProjects } from './projectData'
+import { projectGrowth } from './dashboardData'
 export default function Dashboard() {
-
-  return (
-    <div className="bg-[#020018] w-screen h-screen overflow-x-hidden">
-      <Navbar />
-      <Sidebar />
-      <div className='md:ml-64 p-10 mt-14'>
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col">
-            <h1 className="text-2xl font-bold text-white">Projects</h1>
-            <p className="text-[#ffffff59]">Manage your AI-generated backends</p>
-          </div>
-
-          <Button color="primary" className="flex items-center justify-between gap-2">
-            <Plus size={18} />
-            <p>New Project</p>
-          </Button>
-        </div>
-
-        <div className="mt-16 flex flex-wrap gap-10">
-          <ProjectCard
-            name="E-Commerce Core"
-            description="Product catalog and cart service"
-            lastActive="Last active 2 hours ago"
-          />
-
-          <ProjectCard
-            name="E-Commerce Core"
-            description="Product catalog and cart service"
-            lastActive="Last active 2 hours ago"
-          />
-
-          <ProjectCard
-            name="E-Commerce Core"
-            description="Product catalog and cart service"
-            lastActive="Last active 2 hours ago"
-          />
-
-          <div className="group w-90 h-55 bg-[#010022] rounded-lg border border-dashed border-blue-500/20 px-6 py-5 hover:border-blue-500/50 cursor-pointer transition-all duration-300 hover:-translate-y-1">
-            <div className="h-full flex items-center justify-center font-medium text-gray-500 group-hover:text-blue-400">
-              <div className="flex flex-col items-center justify-center gap-2">
-                <div className="bg-gray-500/30 p-4 rounded-full">
-                  <Plus size={18} />
-                </div>
-                <p>Create New Backend</p>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </div>
-  )
+  const [days, setDays] = useState(30)
+  const deploymentDialog = useRef<HTMLDialogElement>(null)
+  const projects = getProjects()
+  const isExample = projects === sampleProjects
+  const dated = projects.filter(p => p.createdAt && !Number.isNaN(Date.parse(p.createdAt)))
+  const statuses = [
+    { label: 'In development', value: projects.filter(p => p.status === 'Building').length, color: 'var(--color-info)' },
+    { label: 'Ready for review', value: projects.filter(p => p.status === 'Ready').length, color: 'var(--color-success)' },
+    { label: 'Draft', value: projects.filter(p => p.status === 'Draft').length, color: 'var(--color-warning)' },
+  ]
+  return <div className="app-shell reference-dashboard"><Sidebar /><div className="main-shell"><Navbar /><main className="main-content analytics-dashboard">
+    <div className="reference-dashboard-header"><div><div className="reference-title"><h1>Workspace statistics</h1><span className="quiet-badge">{isExample ? 'Example project data' : 'Saved project data'}</span><span className="quiet-badge blue-badge">Multi-Agent System</span></div><p>Multi-agent system development, testing, and deployment overview</p></div><div className="dashboard-actions"><label className="analytics-period"><CalendarDays size={15} /><span className="sr-only">Chart date range</span><select value={days} onChange={e => setDays(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select></label><Link className="primary-button" to="/projects"><Plus size={15} />New Agent System</Link><button className="secondary-action" onClick={() => deploymentDialog.current?.showModal()}><Rocket size={15} />Deploy App</button></div></div>
+    <section className="stats-grid" aria-label="Project and AI credit statistics"><TotalProjectsCard value={projects.length} note={isExample ? 'Example project portfolio' : 'Your application portfolio'} /><ActiveProjectsCard totalProjects={projects.length} value={statuses[0].value} note="Projects in development" /><DeployedProjectsCard onConnect={() => deploymentDialog.current?.showModal()} value={null} note="Awaiting production connection" /><AICreditsCard value={null} note="Connect billing to view your balance" /></section>
+    <div className="analytics-grid"><DashboardActivity data={projectGrowth(projects, days)} datedCount={dated.length} undatedCount={projects.length - dated.length} /><ProjectStatusChart statuses={statuses} /></div>
+  </main></div><dialog className="modal create-dialog" ref={deploymentDialog} aria-labelledby="deployment-title"><button className="modal-close" aria-label="Close deployment selector" onClick={() => deploymentDialog.current?.close()}><X size={20} /></button><span className="modal-icon"><Rocket size={25} /></span><h2 id="deployment-title">Choose an application</h2><p>Open a project to review deployment preparation. A hosting provider is not connected yet.</p><div className="deployment-project-list">{projects.map(p => <Link key={p.id} to={`/projects/${p.id}?tab=Deploy`}><span>{p.name}</span><Rocket size={15} /></Link>)}{!projects.length && <Link to="/projects">Create your first application</Link>}</div></dialog></div>
 }
