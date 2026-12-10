@@ -12,3 +12,4 @@ function AgentTeamPage() { const { search } = useLocation(); return <AgentTeam k
 export default function App() {
     return <Routes><Route path="/" element={<Navigate to="/dashboard" replace/>}/><Route path="/dashboard" element={<Dashboard />}/><Route path="/projects" element={<ApplicationPage />}/><Route path="/projects/:id" element={<ProjectWorkspace />}/><Route path="/templates" element={<Resources />}/><Route path="/agent-studio" element={<AgentStudioPage />}/><Route path="/agents" element={<AgentTeamPage />}/><Route path="/welcome" element={<Landing />}/><Route path="*" element={<Navigate to="/dashboard" replace/>}/></Routes>;
 }
+ 
