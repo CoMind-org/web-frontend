@@ -1,6 +1,6 @@
 ﻿import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Bot, Check, Download, Info, Network, Plus, Search, Settings, Trash2, X } from 'lucide-react'
+import { ArrowRight, Check, Download, Info, Network, Plus, Search, Settings, Trash2, X } from 'lucide-react'
 import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import { AgentTeamCard, TeamRoleIcon } from '../components/AgentTeamCard'
