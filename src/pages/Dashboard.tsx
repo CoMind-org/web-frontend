@@ -5,11 +5,19 @@ import { Plus } from "lucide-react"
 import ProjectCard from "../components/ProjectCard"
 
 export default function Dashboard() {
+
+  const userName = "Chandrasiri"
+  const isStaff = true
+  const token = "abc123def456ghi789"
+  const maskedEmail = "chandrasiri@****.com"
+  const focusProUrl = "https://focuspro.app"
+  const participantFinderUrl = "https://participantfinder.app"
+  const participantPortalUrl = "https://participantportal.app"
   return (
     <div className="bg-[#020018] w-screen h-screen overflow-x-hidden">
       <Navbar />
       <Sidebar />
-      <div className='md:ml-64 p-10'>
+      <div className='md:ml-64 p-10 mt-14'>
         <div className="flex items-center justify-between">
           <div className="flex flex-col">
             <h1 className="text-2xl font-bold text-white">Projects</h1>
