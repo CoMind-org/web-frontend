@@ -18,7 +18,7 @@ export default function DeleteApplicationDialog({ project }: { project: Project 
     try {
       await deleteApplication(project.id)
       saveProjects(getProjects().filter(item => item.id !== project.id))
-      for (const key of [`comind-brief-${project.id}`, `comind-agent-workflow-${project.id}`]) {
+      for (const key of [`comind-brief-${project.id}`, `comind-agent-workflow-${project.id}`, `comind-plan-${project.id}`]) {
         try { localStorage.removeItem(key) } catch { /* Backend deletion succeeded even if browser cleanup is unavailable. */ }
       }
       dialog.current?.close()

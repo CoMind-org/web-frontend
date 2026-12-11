@@ -1,4 +1,6 @@
-﻿import type { Project } from '../components/ProjectCard'
+import { requestApi } from './api'
+export { ApiError as ApplicationApiError } from './api'
+import type { Project } from '../components/ProjectCard'
 
 export type ApplicationResponse = {
   application_id: string
@@ -8,17 +10,6 @@ export type ApplicationResponse = {
   plan_ids: string[]
   created_at: string
   updated_at: string
-}
-function errorMessage(body: unknown): string | null {
-  if (!body || typeof body !== 'object') return null
-  const error = body as Record<string, unknown>
-  if (typeof error.detail === 'string') return error.detail
-  if (typeof error.message === 'string') return error.message
-  if (Array.isArray(error.detail)) {
-    const messages = error.detail.flatMap(item => item && typeof item.msg === 'string' ? [item.msg] : [])
-    return messages.length ? messages.join('. ') : null
-  }
-  return null
 }
 function timestamp(value: string): string {
   // The list response omits the UTC suffix used by the create response.
@@ -42,24 +33,8 @@ export function mapApplication(body: unknown): Project {
     stack: 'Full-stack web app', color: 'accent',
   }
 }
-export class ApplicationApiError extends Error {
-  status: number
-  constructor(message: string, status: number) { super(message); this.name = 'ApplicationApiError'; this.status = status }
-}
-async function requestApplications(init: RequestInit, path = ''): Promise<unknown> {
-  const baseUrl = (import.meta.env.VITE_API_BASE_URL || 'https://comind-backend-fwdcgyatg6amevcz.southeastasia-01.azurewebsites.net/api').replace(/\/$/, '')
-  const timeout = AbortSignal.timeout(30000)
-  const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout
-  let response: Response
-  try { response = await fetch(`${baseUrl}/applications${path}`, { ...init, signal }) }
-  catch (error) {
-    if (init.signal?.aborted) throw error
-    if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) throw new Error('The request timed out. Please refresh your applications before trying again.')
-    throw new Error('Unable to reach the application service. Check that the backend is running and try again.')
-  }
-  const body: unknown = await response.json().catch(() => null)
-  if (!response.ok) throw new ApplicationApiError(errorMessage(body) || `Application request failed (${response.status}). Please try again.`, response.status)
-  return body
+function requestApplications(init: RequestInit, path = ''): Promise<unknown> {
+  return requestApi('/applications' + path, init)
 }
 export async function createApplication(name: string, description: string): Promise<Project> {
   return mapApplication(await requestApplications({ method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ name:name.trim(), description:description.trim() }) }))
