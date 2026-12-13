@@ -58,3 +58,41 @@ svg{
   background:var(--color-primary);
   color:var(--color-text)
 }
+
+/* Shared vertical and horizontal scrollbars, including nested scroll areas. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) var(--color-navigation);
+}
+html {
+  scrollbar-gutter: stable;
+}
+/* Use the richer thumb states where scrollbar pseudo-elements are supported. */
+@supports selector(::-webkit-scrollbar) {
+  * { scrollbar-width: auto; scrollbar-color: auto; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track {
+    background: var(--color-navigation);
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border: 2px solid var(--color-navigation);
+    border-radius: 10px;
+    min-height: 28px;
+    min-width: 28px;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--color-primary); }
+  ::-webkit-scrollbar-thumb:active { background-color: var(--color-hover); }
+  ::-webkit-scrollbar-corner { background: var(--color-navigation); }
+}
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; scrollbar-width: auto; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: Canvas; }
+  ::-webkit-scrollbar-thumb {
+    background: ButtonText;
+    border-color: Canvas;
+  }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: Highlight; }
+}
