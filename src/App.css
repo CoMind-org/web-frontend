@@ -1974,3 +1974,23 @@ input::placeholder, textarea::placeholder { color: var(--color-text-secondary); 
 .chat-composer textarea:disabled { opacity:.7; cursor:wait; }
 @media(max-width:760px) { .application-plan-header { flex-wrap:wrap; padding:17px; }.plan-header-actions { width:100%; }.plan-header-actions label { flex:1; }.plan-header-actions select { width:100%; max-width:none; }.plan-empty { min-height:350px; padding:40px 23px; }.plan-empty h3 { font-size:21px; } }
 @media(max-width:480px) { .generated-plan-heading { padding:20px 17px; flex-direction:column; }.generated-plan-heading h2 { font-size:23px; }.generated-plan-content { padding:18px 15px; }.plan-summary-grid { gap:9px; }.plan-summary-grid article { padding:12px; }.plan-summary-grid strong { font-size:12px; }.plan-tech-stack { grid-template-columns:1fr; }.generated-plan-tabs { padding-left:10px; gap:2px; }.generated-plan-tabs button { font-size:9px; padding:8px; }.plan-error,.plan-job-progress { margin:15px; padding:15px; }.generated-plan-footer { font-size:8px; }.plan-empty>div { font-size:9px; gap:6px; } }
+.value-skeleton {
+  display: inline-block;
+  flex-shrink: 0;
+  max-width: 100%;
+  min-height: 12px;
+  vertical-align: middle;
+  border-radius: 5px;
+  background: linear-gradient(100deg, #1e3050 20%, #304b73 45%, #1e3050 70%);
+  background-size: 250% 100%;
+  animation: value-shimmer 1.5s ease-in-out infinite;
+}
+.application-team .value-skeleton + .value-skeleton,
+.generated-plan-content p > .value-skeleton + .value-skeleton { margin-top: 8px; }
+@keyframes value-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .value-skeleton { animation: none; }
+}
